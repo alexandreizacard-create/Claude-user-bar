@@ -9,7 +9,7 @@ const LABELS: Record<string, string> = { five_hour: '5h', seven_day: '7j', spend
 
 const k = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : `${n}`)
 
-const resetIn = (iso?: string, now = Date.now()) => {
+const resetIn = (now: number, iso?: string) => {
   if (!iso) return ''
   const min = Math.max(0, Math.round((Date.parse(iso) - now) / 60000))
   if (min >= 1440) return ` ↻${Math.round(min / 1440)}j`
@@ -48,6 +48,7 @@ export const register: Register = on => {
     if (u === null || e.props.hasSurvey) return next(e)
 
     const { Box, Text } = $.ui.resolve(e)
+    const now = await $.clock.now()
     const terminal = e.surface === 'terminal'
 
     const parts: string[] = []
@@ -56,7 +57,7 @@ export const register: Register = on => {
     }
     for (const l of u.limits) {
       const left = Math.max(0, Math.round(100 - l.percentUsed))
-      parts.push(`${LABELS[l.kind] ?? l.kind} : ${left}% restant${resetIn(l.resetsAt)}`)
+      parts.push(`${LABELS[l.kind] ?? l.kind} : ${left}% restant${resetIn(now, l.resetsAt)}`)
     }
     if (u.usd !== null && u.limits.length === 0) parts.push(`≈ ${u.usd.toFixed(2)} $ (estim.)`)
     if (parts.length === 0) return next(e)
