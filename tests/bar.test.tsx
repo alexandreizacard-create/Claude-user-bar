@@ -139,3 +139,38 @@ test('draws no bar without a rate-limit window', async ($, on) => {
     await ui.unmount()
   }
 })
+
+test('shows the context fill and its percentage', async ($, on) => {
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  mock.clock(on)
+  const line = async (surface: 'terminal' | 'desktop' | 'mobile') => {
+    const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
+    const t = await ui.find({ type: 'Text' })
+    await ui.unmount()
+    return t?.text
+  }
+
+  const cases = [
+    { tokens: 42000, window: 200000, shown: 'Contexte 42k/200k (21%)' },
+    { tokens: 43000, window: 200000, shown: 'Contexte 43k/200k (22%)' }, // 21,5 % arrondi au-dessus
+    { tokens: 500, window: 200000, shown: 'Contexte 500/200k (0%)' }, // moins de 1000 : nombre brut
+    { tokens: 1499, window: 200000, shown: 'Contexte 1k/200k (1%)' },
+    { tokens: 1500, window: 200000, shown: 'Contexte 2k/200k (1%)' },
+    { tokens: 107725, window: 1000000, shown: 'Contexte 108k/1000k (11%)' },
+    { tokens: 200000, window: 200000, shown: 'Contexte 200k/200k (100%)' },
+  ]
+  for (const { tokens, window, shown } of cases) {
+    await $.session.measure({ context: { tokens, window }, rateLimits: [], changed: ['context'] })
+    for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+      expect(await line(surface)).toBe(shown)
+    }
+  }
+
+  // Avant la première réponse, le remplissage est inconnu : pas de partie « Contexte ».
+  await $.session.measure({
+    context: { window: 200000 },
+    rateLimits: [{ kind: 'five_hour', percentUsed: 23.5 }],
+    changed: ['context', 'rateLimits'],
+  })
+  expect(await line('desktop')).toBe('5h : 77% restant')
+})
