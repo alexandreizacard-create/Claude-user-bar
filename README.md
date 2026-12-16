@@ -34,5 +34,20 @@ Ajoute cette ligne au script de configuration (setup script) de ton environnemen
 claude plugin install usage-bar --marketplace alexandreizacard-create/Claude-user-bar
 ```
 
+## Mise à jour
+
+Depuis un shell :
+
+```
+claude plugin marketplace update claude-usage-bar
+claude plugin update usage-bar@claude-usage-bar
+```
+
+puis redémarre Claude Code pour charger la nouvelle version.
+
+Dans une session Claude Code, `/plugin` ouvre le gestionnaire de plugins, d'où tu peux aussi mettre à jour.
+
+Pour les mainteneurs : `update` ne récupère une nouvelle version que si le champ `version` de `.claude-plugin/plugin.json` a changé. Augmente-le à chaque publication.
+
 Limite : la barre n'existe que dans Claude Code ; le chat claude.ai n'accepte pas de mods.
 Les limites 5 h / 7 j sont toutefois partagées, donc l'usage du chat s'y reflète.
