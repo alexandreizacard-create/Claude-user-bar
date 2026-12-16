@@ -38,7 +38,7 @@ test('formats the countdown at each unit boundary', async ($, on) => {
       changed: ['rateLimits'],
     })
     for (const surface of SURFACES) {
-      expect((await read($, surface)).text).toBe(`Contexte 42k/200k (21%)  ·  5h : 77% ${shown}`)
+      expect((await read($, surface)).text).toBe(`Contexte 42k/200k (21%)  ·  5h : ${shown}`)
     }
   }
 })
@@ -56,7 +56,7 @@ test('gives each window its own countdown', async ($, on) => {
   })
   for (const surface of SURFACES) {
     expect((await read($, surface)).text).toBe(
-      'Contexte 42k/200k (21%)  ·  5h : 77% ↻2h  ·  7j : 92% ↻96h  ·  budget : 60%',
+      'Contexte 42k/200k (21%)  ·  5h : ↻2h  ·  7j : ↻96h  ·  budget : 60%',
     )
   }
 })

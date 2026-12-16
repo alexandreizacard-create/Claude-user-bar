@@ -2,11 +2,11 @@
 
 Une ligne discrète au-dessus du champ de saisie de Claude Code, mise à jour en temps réel :
 
-    Contexte 42k/200k (21%)  ·  5h : 77% ↻2h  ·  7j : 92% ↻96h
+    Contexte 42k/200k (21%)  ·  5h : ↻2h  ·  7j : ↻96h
     ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ (fine barre : la fenêtre la plus entamée)
 
 - **Contexte** : tokens de la conversation en cours / taille de la fenêtre du modèle.
-- **5h / 7j** : part restante de tes limites d'abonnement (communes à Claude Code et claude.ai), avec le temps avant remise à zéro.
+- **5h / 7j** : temps avant la remise à zéro de tes limites d'abonnement (communes à Claude Code et claude.ai) ; la part consommée se lit sur la barre.
 - Hors abonnement (clé API), affiche à la place le coût estimé de la session en $.
 - La barre passe à l'orange à 70 % et au rouge à 90 %.
 
