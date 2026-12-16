@@ -210,3 +210,28 @@ test('labels each rate-limit window', async ($, on) => {
   })
   expect(await line('desktop')).toBe('budget : 0% restant')
 })
+
+test('gives the band up while a survey holds it', async ($, on) => {
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  mock.clock(on)
+  await $.session.measure({
+    context: { tokens: 42000, window: 200000 },
+    rateLimits: [{ kind: 'five_hour', percentUsed: 23.5 }],
+    changed: ['context', 'rateLimits'],
+  })
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    for (const hasSurvey of [true, false]) {
+      const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: { hasSurvey } as never })
+      const text = (await ui.find({ type: 'Text' }))?.text
+      const fill = await ui.find({ type: 'Box', key: 'fill' })
+      await ui.unmount()
+      if (hasSurvey) {
+        expect(text).toBeUndefined()
+        expect(fill).toBeUndefined()
+      } else {
+        expect(text).toBe('Contexte 42k/200k (21%)  ·  5h : 77% restant')
+        expect(fill).toBeDefined()
+      }
+    }
+  }
+})
