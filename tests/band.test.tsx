@@ -97,8 +97,10 @@ test('keeps drawing while the band is collapsed', async ($, on) => {
     for (const isCollapsed of [true, false]) {
       const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: { isCollapsed } as never })
       expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k (21%)  ·  5h : 25% restant')
+      const thin = surface === 'terminal' ? { height: 1, backgroundColor: 'userMessageBackground' } : { height: 0.3, backgroundColor: 'promptBorder' }
+      expect((await ui.find({ type: 'Box', key: 'track' }))?.props).toEqual(expect.objectContaining({ width: '100%', ...thin }))
       expect((await ui.find({ type: 'Box', key: 'fill' }))?.props).toEqual(
-        expect.objectContaining({ width: '75%', backgroundColor: 'warning' }),
+        expect.objectContaining({ width: '75%', height: thin.height, backgroundColor: 'warning' }),
       )
       await ui.unmount()
     }
