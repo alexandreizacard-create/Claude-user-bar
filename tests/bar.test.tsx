@@ -299,3 +299,32 @@ test('hides the cost on a subscription', async ($, on) => {
   })
   expect(await line('mobile')).toBe('Contexte 42k/200k (21%)  ·  7j : 92% restant')
 })
+
+test('redraws a mounted band after each measure', async ($, on) => {
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  mock.clock(on)
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    // Le bandeau reste monté : c'est la mesure seule qui doit le redessiner.
+    const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
+    const text = async () => (await ui.find({ type: 'Text' }))?.text
+    const fill = async () => (await ui.find({ type: 'Box', key: 'fill' }))?.props
+
+    await $.session.measure({
+      context: { tokens: 42000, window: 200000 },
+      rateLimits: [{ kind: 'five_hour', percentUsed: 23.5 }],
+      changed: ['context', 'rateLimits'],
+    })
+    expect(await text()).toBe('Contexte 42k/200k (21%)  ·  5h : 77% restant')
+    expect(await fill()).toEqual(expect.objectContaining({ width: '24%', backgroundColor: 'success' }))
+
+    await $.session.measure({
+      context: { tokens: 150000, window: 200000 },
+      rateLimits: [{ kind: 'five_hour', percentUsed: 91 }],
+      changed: ['context', 'rateLimits'],
+    })
+    expect(await text()).toBe('Contexte 150k/200k (75%)  ·  5h : 9% restant')
+    expect(await fill()).toEqual(expect.objectContaining({ width: '91%', backgroundColor: 'error' }))
+
+    await ui.unmount()
+  }
+})
