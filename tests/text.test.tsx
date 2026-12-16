@@ -36,7 +36,10 @@ test('shows the context fill and its percentage', async ($, on) => {
     { tokens: 500, window: 200000, shown: 'Contexte 500/200k (0%)' }, // moins de 1000 : nombre brut
     { tokens: 1499, window: 200000, shown: 'Contexte 1k/200k (1%)' },
     { tokens: 1500, window: 200000, shown: 'Contexte 2k/200k (1%)' },
-    { tokens: 107725, window: 1000000, shown: 'Contexte 108k/1000k (11%)' },
+    { tokens: 107725, window: 1000000, shown: 'Contexte 108k/1M (11%)' },
+    { tokens: 999_499, window: 1000000, shown: 'Contexte 999k/1M (100%)' },
+    { tokens: 999_500, window: 1000000, shown: 'Contexte 1M/1M (100%)' }, // 1000k arrondi passe en M
+    { tokens: 1_250_000, window: 2000000, shown: 'Contexte 1.3M/2M (63%)' },
     { tokens: 200000, window: 200000, shown: 'Contexte 200k/200k (100%)' },
   ]
   for (const { tokens, window, shown } of cases) {
