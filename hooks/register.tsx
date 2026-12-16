@@ -71,8 +71,8 @@ export const register: Register = on => {
       <Box flexDirection="column" gap="xs">
         <Text dimColor>{parts.join('  ·  ')}</Text>
         {worst !== null && (
-          <Box width="100%" height={terminal ? 1 : 0.3} backgroundColor={terminal ? 'userMessageBackground' : 'promptBorder'}>
-            <Box width={`${pct}%`} height={terminal ? 1 : 0.3} backgroundColor={color} />
+          <Box key="track" width="100%" height={terminal ? 1 : 0.3} backgroundColor={terminal ? 'userMessageBackground' : 'promptBorder'}>
+            <Box key="fill" width={`${pct}%`} height={terminal ? 1 : 0.3} backgroundColor={color} />
           </Box>
         )}
       </Box>
