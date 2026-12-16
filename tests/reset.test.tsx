@@ -21,7 +21,7 @@ test('shows the time left before each window resets', async ($, on) => {
     { min: 45, shown: '↻45min' },
     { min: 2 * 60 + 10, shown: '↻2h10' },
     { min: 60 + 5, shown: '↻1h05' },
-    { min: 4 * 1440, shown: '↻4j' },
+    { min: 4 * 1440, shown: '↻96h00' },
   ]
   for (const { min, shown } of cases) {
     await measure(inMin(min))

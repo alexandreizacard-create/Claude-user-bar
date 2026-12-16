@@ -27,9 +27,9 @@ test('formats the countdown at each unit boundary', async ($, on) => {
     { min: 59, shown: '↻59min' },
     { min: 60, shown: '↻1h00' },
     { min: 23 * 60 + 59, shown: '↻23h59' },
-    { min: 24 * 60, shown: '↻1j' },
-    { min: 36 * 60, shown: '↻2j' }, // 1,5 jour arrondi au-dessus
-    { min: 35 * 60 + 59, shown: '↻1j' },
+    { min: 24 * 60, shown: '↻24h00' },
+    { min: 36 * 60, shown: '↻36h00' },
+    { min: 35 * 60 + 59, shown: '↻35h59' },
   ]
   for (const { min, shown } of cases) {
     await $.session.measure({
@@ -56,7 +56,7 @@ test('gives each window its own countdown', async ($, on) => {
   })
   for (const surface of SURFACES) {
     expect((await read($, surface)).text).toBe(
-      'Contexte 42k/200k (21%)  ·  5h : 77% restant ↻2h10  ·  7j : 92% restant ↻4j  ·  budget : 60% restant',
+      'Contexte 42k/200k (21%)  ·  5h : 77% restant ↻2h10  ·  7j : 92% restant ↻96h00  ·  budget : 60% restant',
     )
   }
 })
