@@ -24,3 +24,19 @@ test('nothing before the first measure', async $ => {
   expect(await ui.find({ type: 'Text' })).toBeUndefined()
   await ui.unmount()
 })
+
+test('shows the estimated cost off a subscription', async ($, on) => {
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  await $.session.measure({
+    context: { tokens: 42000, window: 200000 },
+    rateLimits: [],
+    cost: { usd: 1.234 },
+    changed: ['context', 'cost'],
+  })
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
+    const t = await ui.find({ type: 'Text' })
+    expect(t?.text).toBe('Contexte 42k/200k (21%)  ·  ≈ 1.23 $ (estim.)')
+    await ui.unmount()
+  }
+})
