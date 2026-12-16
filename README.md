@@ -2,7 +2,7 @@
 
 Une ligne discrète au-dessus du champ de saisie de Claude Code, mise à jour en temps réel :
 
-    Contexte 42k/200k (21%)  ·  5h : ↻2h  ·  7j : ↻96h
+    Contexte 42k/200k  ·  5h : ↻2h  ·  7j : ↻96h
     ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ (fine barre : la fenêtre la plus entamée)
 
 - **Contexte** : tokens de la conversation en cours / taille de la fenêtre du modèle.
