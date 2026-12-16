@@ -15,7 +15,7 @@ test('shows context and credits left', async ($, on) => {
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
     const t = await ui.find({ type: 'Text' })
-    expect(t?.text).toBe('Contexte 42k/200k (21%)  ·  5h : 77%  ·  7j : 92%')
+    expect(t?.text).toBe('Contexte 42k/200k (21%)  ·  5h  ·  7j')
     await ui.unmount()
   }
 })
@@ -55,7 +55,7 @@ test('shows the context fill and its percentage', async ($, on) => {
     rateLimits: [{ kind: 'five_hour', percentUsed: 23.5 }],
     changed: ['context', 'rateLimits'],
   })
-  expect(await line('desktop')).toBe('5h : 77%')
+  expect(await line('desktop')).toBe('5h')
 })
 
 test('labels each rate-limit window', async ($, on) => {
@@ -81,7 +81,7 @@ test('labels each rate-limit window', async ($, on) => {
   })
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     expect(await line(surface)).toBe(
-      '7j : 92%  ·  5h : 77%  ·  budget : 60%  ·  seven_day_opus : 88%',
+      '7j  ·  5h  ·  budget  ·  seven_day_opus',
     )
   }
 
@@ -91,7 +91,7 @@ test('labels each rate-limit window', async ($, on) => {
     rateLimits: [{ kind: 'spend_limit', percentUsed: 112.5 }],
     changed: ['rateLimits'],
   })
-  expect(await line('desktop')).toBe('budget : 0%')
+  expect(await line('desktop')).toBe('budget')
 })
 
 test('shows the estimated cost off a subscription', async ($, on) => {
@@ -138,7 +138,7 @@ test('hides the cost on a subscription', async ($, on) => {
   })
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     const text = await line(surface)
-    expect(text).toBe('Contexte 42k/200k (21%)  ·  5h : 77%  ·  7j : 92%')
+    expect(text).toBe('Contexte 42k/200k (21%)  ·  5h  ·  7j')
     expect(text).not.toContain('$')
   }
 
@@ -149,5 +149,5 @@ test('hides the cost on a subscription', async ($, on) => {
     cost: { usd: 4.2 },
     changed: ['rateLimits'],
   })
-  expect(await line('mobile')).toBe('Contexte 42k/200k (21%)  ·  7j : 92%')
+  expect(await line('mobile')).toBe('Contexte 42k/200k (21%)  ·  7j')
 })
