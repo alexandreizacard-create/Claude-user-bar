@@ -328,3 +328,25 @@ test('redraws a mounted band after each measure', async ($, on) => {
     await ui.unmount()
   }
 })
+
+test('keeps drawing while the band is collapsed', async ($, on) => {
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  mock.clock(on)
+  await $.session.measure({
+    context: { tokens: 42000, window: 200000 },
+    rateLimits: [{ kind: 'five_hour', percentUsed: 75 }],
+    changed: ['context', 'rateLimits'],
+  })
+  // Replié, le bandeau n'est plus visible, mais le plugin doit continuer à donner son contenu :
+  // c'est Claude Code qui le masque, et le déplier doit le montrer à jour sans attendre.
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    for (const isCollapsed of [true, false]) {
+      const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: { isCollapsed } as never })
+      expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k (21%)  ·  5h : 25% restant')
+      expect((await ui.find({ type: 'Box', key: 'fill' }))?.props).toEqual(
+        expect.objectContaining({ width: '75%', backgroundColor: 'warning' }),
+      )
+      await ui.unmount()
+    }
+  }
+})
