@@ -82,12 +82,11 @@ test('shows the time left before each window resets', async ($, on) => {
 test('colors the bar by the most used window', async ($, on) => {
   on('session.measure', (_, e) => ({ changed: e.changed }))
   mock.clock(on)
-  // Les Box dans l'ordre du document : la colonne, le fond de la barre, son remplissage.
   const bar = async (surface: 'terminal' | 'desktop' | 'mobile') => {
     const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
-    const boxes = await ui.findAll({ type: 'Box' })
+    const track = await ui.find({ type: 'Box', key: 'track' })
+    const fill = await ui.find({ type: 'Box', key: 'fill' })
     await ui.unmount()
-    const [, track, fill] = boxes
     return track && fill ? { track: track.props, fill: fill.props } : undefined
   }
   const measure = (fiveHour: number, sevenDay: number) =>
@@ -134,7 +133,9 @@ test('draws no bar without a rate-limit window', async ($, on) => {
   })
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
-    expect(await ui.findAll({ type: 'Box' })).toHaveLength(1)
+    expect(await ui.find({ type: 'Box', key: 'track' })).toBeUndefined()
+    expect(await ui.find({ type: 'Box', key: 'fill' })).toBeUndefined()
+    expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k (21%)  ·  ≈ 1.23 $ (estim.)')
     await ui.unmount()
   }
 })
