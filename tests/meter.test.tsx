@@ -84,7 +84,7 @@ test('keeps the whole band when it has little room', async ($, on) => {
       const props = { maxRows, bodyColumns, scroll: { offset: 0, bodyRows: Math.max(0, maxRows - 1) } }
       const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: props as never })
       expect((await ui.find({ type: 'Text' }))?.text).toBe(
-        'Contexte 42k/200k (21%)  ·  5h : 25% restant  ·  7j : 92% restant',
+        'Contexte 42k/200k (21%)  ·  5h : 25%  ·  7j : 92%',
       )
       const thin = surface === 'terminal' ? { height: 1, backgroundColor: 'userMessageBackground' } : { height: 0.3, backgroundColor: 'promptBorder' }
       expect((await ui.find({ type: 'Box', key: 'track' }))?.props).toEqual(expect.objectContaining({ width: '100%', ...thin }))
@@ -119,7 +119,7 @@ test('shows an exceeded spend limit as an empty, red, full bar', async ($, on) =
   })
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     expect(await read(surface)).toEqual({
-      text: 'Contexte 42k/200k (21%)  ·  5h : 77% restant  ·  budget : 0% restant',
+      text: 'Contexte 42k/200k (21%)  ·  5h : 77%  ·  budget : 0%',
       fill: expect.objectContaining({ width: '100%', backgroundColor: 'error' }),
     })
   }
@@ -131,7 +131,7 @@ test('shows an exceeded spend limit as an empty, red, full bar', async ($, on) =
     changed: ['rateLimits'],
   })
   expect(await read('desktop')).toEqual({
-    text: 'Contexte 42k/200k (21%)  ·  budget : 0% restant',
+    text: 'Contexte 42k/200k (21%)  ·  budget : 0%',
     fill: expect.objectContaining({ width: '100%', backgroundColor: 'error' }),
   })
 })

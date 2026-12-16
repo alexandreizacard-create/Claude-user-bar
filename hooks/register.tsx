@@ -65,7 +65,7 @@ export const register: Register = on => {
         continue
       }
       const left = Math.max(0, Math.round(100 - l.percentUsed))
-      parts.push(`${LABELS[l.kind] ?? l.kind} : ${left}% restant${resetIn(now, l.resetsAt)}`)
+      parts.push(`${LABELS[l.kind] ?? l.kind} : ${left}%${resetIn(now, l.resetsAt)}`)
     }
     if (u.usd !== null && u.limits.length === 0) parts.push(`≈ ${u.usd.toFixed(2)} $ (estim.)`)
     if (parts.length === 0) return next(e)
