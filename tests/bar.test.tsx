@@ -235,3 +235,44 @@ test('gives the band up while a survey holds it', async ($, on) => {
     }
   }
 })
+
+test('hides the cost on a subscription', async ($, on) => {
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  mock.clock(on)
+  const line = async (surface: 'terminal' | 'desktop' | 'mobile') => {
+    const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
+    const t = await ui.find({ type: 'Text' })
+    await ui.unmount()
+    return t?.text
+  }
+  const context = { tokens: 42000, window: 200000 }
+
+  // Hors abonnement, le coût s'affiche…
+  await $.session.measure({ context, rateLimits: [], cost: { usd: 3.5 }, changed: ['context', 'cost'] })
+  expect(await line('desktop')).toBe('Contexte 42k/200k (21%)  ·  ≈ 3.50 $ (estim.)')
+
+  // …et disparaît dès qu'une fenêtre d'abonnement est connue, même si le coût continue de monter.
+  await $.session.measure({
+    context,
+    rateLimits: [
+      { kind: 'five_hour', percentUsed: 23.5 },
+      { kind: 'seven_day', percentUsed: 8 },
+    ],
+    cost: { usd: 4.2 },
+    changed: ['rateLimits', 'cost'],
+  })
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    const text = await line(surface)
+    expect(text).toBe('Contexte 42k/200k (21%)  ·  5h : 77% restant  ·  7j : 92% restant')
+    expect(text).not.toContain('$')
+  }
+
+  // Une seule fenêtre suffit à masquer le coût.
+  await $.session.measure({
+    context,
+    rateLimits: [{ kind: 'seven_day', percentUsed: 8 }],
+    cost: { usd: 4.2 },
+    changed: ['rateLimits'],
+  })
+  expect(await line('mobile')).toBe('Contexte 42k/200k (21%)  ·  7j : 92% restant')
+})
