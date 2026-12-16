@@ -350,3 +350,27 @@ test('keeps drawing while the band is collapsed', async ($, on) => {
     }
   }
 })
+
+test('draws the same band when it has the keyboard', async ($, on) => {
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  mock.clock(on)
+  await $.session.measure({
+    context: { tokens: 42000, window: 200000 },
+    rateLimits: [{ kind: 'five_hour', percentUsed: 75 }],
+    changed: ['context', 'rateLimits'],
+  })
+  // Le bandeau n'a rien d'interactif : qu'il ait le clavier ou non, il montre la même chose,
+  // et aucun bouton ni champ n'y apparaît.
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    for (const isFocused of [true, false, undefined]) {
+      const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: { isFocused } as never })
+      expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k (21%)  ·  5h : 25% restant')
+      expect((await ui.find({ type: 'Box', key: 'fill' }))?.props).toEqual(
+        expect.objectContaining({ width: '75%', backgroundColor: 'warning' }),
+      )
+      expect(await ui.findAll({ type: 'Button' })).toHaveLength(0)
+      expect(await ui.findAll({ type: 'Input' })).toHaveLength(0)
+      await ui.unmount()
+    }
+  }
+})
