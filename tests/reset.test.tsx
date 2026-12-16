@@ -54,16 +54,16 @@ test('never counts down below zero once a reset is past', async ($, on) => {
     })
 
   const cases = [
-    { resetsAt: at(-3 * 3_600_000), shown: '↻0min' }, // dépassée depuis 3 h
-    { resetsAt: at(-60_000), shown: '↻0min' }, // dépassée depuis 1 min
-    { resetsAt: at(0), shown: '↻0min' }, // pile maintenant
-    { resetsAt: at(29_000), shown: '↻0min' }, // moins d'une demi-minute
-    { resetsAt: at(31_000), shown: '↻1min' }, // plus d'une demi-minute
+    { resetsAt: at(-3 * 3_600_000), shown: 'remis à zéro' }, // dépassée depuis 3 h
+    { resetsAt: at(-60_000), shown: 'remis à zéro' }, // dépassée depuis 1 min
+    { resetsAt: at(0), shown: 'remis à zéro' }, // pile maintenant
+    { resetsAt: at(29_000), shown: '77% restant ↻1min' }, // moins d'une demi-minute
+    { resetsAt: at(31_000), shown: '77% restant ↻1min' }, // plus d'une demi-minute
   ]
   for (const { resetsAt, shown } of cases) {
     await measure(resetsAt)
     for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
-      expect(await line(surface)).toBe(`Contexte 42k/200k (21%)  ·  5h : 77% restant ${shown}`)
+      expect(await line(surface)).toBe(`Contexte 42k/200k (21%)  ·  5h : ${shown}`)
     }
   }
 
@@ -71,5 +71,5 @@ test('never counts down below zero once a reset is past', async ($, on) => {
   await measure(at(2 * 60_000))
   expect(await line('desktop')).toBe('Contexte 42k/200k (21%)  ·  5h : 77% restant ↻2min')
   await clock.advance(10 * 60_000)
-  expect(await line('desktop')).toBe('Contexte 42k/200k (21%)  ·  5h : 77% restant ↻0min')
+  expect(await line('desktop')).toBe('Contexte 42k/200k (21%)  ·  5h : remis à zéro')
 })
