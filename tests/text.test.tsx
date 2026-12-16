@@ -15,7 +15,7 @@ test('shows context and credits left', async ($, on) => {
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
     const t = await ui.find({ type: 'Text' })
-    expect(t?.text).toBe('Contexte 42k/200k  ·  5h  ·  7j')
+    expect(t?.text).toBe('42k/200k  ·  5h  ·  7j')
     await ui.unmount()
   }
 })
@@ -31,16 +31,16 @@ test('shows the context fill', async ($, on) => {
   }
 
   const cases = [
-    { tokens: 42000, window: 200000, shown: 'Contexte 42k/200k' },
-    { tokens: 43000, window: 200000, shown: 'Contexte 43k/200k' }, // 43 000 arrondi en k
-    { tokens: 500, window: 200000, shown: 'Contexte 500/200k' }, // moins de 1000 : nombre brut
-    { tokens: 1499, window: 200000, shown: 'Contexte 1k/200k' },
-    { tokens: 1500, window: 200000, shown: 'Contexte 2k/200k' },
-    { tokens: 107725, window: 1000000, shown: 'Contexte 108k/1M' },
-    { tokens: 999_499, window: 1000000, shown: 'Contexte 999k/1M' },
-    { tokens: 999_500, window: 1000000, shown: 'Contexte 1M/1M' }, // 1000k arrondi passe en M
-    { tokens: 1_250_000, window: 2000000, shown: 'Contexte 1.3M/2M' },
-    { tokens: 200000, window: 200000, shown: 'Contexte 200k/200k' },
+    { tokens: 42000, window: 200000, shown: '42k/200k' },
+    { tokens: 43000, window: 200000, shown: '43k/200k' }, // 43 000 arrondi en k
+    { tokens: 500, window: 200000, shown: '500/200k' }, // moins de 1000 : nombre brut
+    { tokens: 1499, window: 200000, shown: '1k/200k' },
+    { tokens: 1500, window: 200000, shown: '2k/200k' },
+    { tokens: 107725, window: 1000000, shown: '108k/1M' },
+    { tokens: 999_499, window: 1000000, shown: '999k/1M' },
+    { tokens: 999_500, window: 1000000, shown: '1M/1M' }, // 1000k arrondi passe en M
+    { tokens: 1_250_000, window: 2000000, shown: '1.3M/2M' },
+    { tokens: 200000, window: 200000, shown: '200k/200k' },
   ]
   for (const { tokens, window, shown } of cases) {
     await $.session.measure({ context: { tokens, window }, rateLimits: [], changed: ['context'] })
@@ -49,7 +49,7 @@ test('shows the context fill', async ($, on) => {
     }
   }
 
-  // Avant la première réponse, le remplissage est inconnu : pas de partie « Contexte ».
+  // Avant la première réponse, le remplissage est inconnu : pas de tokens affichés.
   await $.session.measure({
     context: { window: 200000 },
     rateLimits: [{ kind: 'five_hour', percentUsed: 23.5 }],
@@ -106,7 +106,7 @@ test('shows the estimated cost off a subscription', async ($, on) => {
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
     const t = await ui.find({ type: 'Text' })
-    expect(t?.text).toBe('Contexte 42k/200k  ·  ≈ 1.23 $ (estim.)')
+    expect(t?.text).toBe('42k/200k  ·  ≈ 1.23 $ (estim.)')
     await ui.unmount()
   }
 })
@@ -124,7 +124,7 @@ test('hides the cost on a subscription', async ($, on) => {
 
   // Hors abonnement, le coût s'affiche…
   await $.session.measure({ context, rateLimits: [], cost: { usd: 3.5 }, changed: ['context', 'cost'] })
-  expect(await line('desktop')).toBe('Contexte 42k/200k  ·  ≈ 3.50 $ (estim.)')
+  expect(await line('desktop')).toBe('42k/200k  ·  ≈ 3.50 $ (estim.)')
 
   // …et disparaît dès qu'une fenêtre d'abonnement est connue, même si le coût continue de monter.
   await $.session.measure({
@@ -138,7 +138,7 @@ test('hides the cost on a subscription', async ($, on) => {
   })
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     const text = await line(surface)
-    expect(text).toBe('Contexte 42k/200k  ·  5h  ·  7j')
+    expect(text).toBe('42k/200k  ·  5h  ·  7j')
     expect(text).not.toContain('$')
   }
 
@@ -149,5 +149,5 @@ test('hides the cost on a subscription', async ($, on) => {
     cost: { usd: 4.2 },
     changed: ['rateLimits'],
   })
-  expect(await line('mobile')).toBe('Contexte 42k/200k  ·  7j')
+  expect(await line('mobile')).toBe('42k/200k  ·  7j')
 })

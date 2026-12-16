@@ -1,6 +1,6 @@
 {
   "name": "usage-bar",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "Ligne discrète : tokens du contexte et temps avant remise à zéro des limites (fenêtres 5 h / 7 j) en temps réel",
   "author": {
     "name": "alexandreizacard-create"

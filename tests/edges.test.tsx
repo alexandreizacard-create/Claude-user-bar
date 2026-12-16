@@ -38,7 +38,7 @@ test('formats the countdown at each unit boundary', async ($, on) => {
       changed: ['rateLimits'],
     })
     for (const surface of SURFACES) {
-      expect((await read($, surface)).text).toBe(`Contexte 42k/200k  ·  5h : ${shown}`)
+      expect((await read($, surface)).text).toBe(`42k/200k  ·  5h : ${shown}`)
     }
   }
 })
@@ -56,7 +56,7 @@ test('gives each window its own countdown', async ($, on) => {
   })
   for (const surface of SURFACES) {
     expect((await read($, surface)).text).toBe(
-      'Contexte 42k/200k  ·  5h : ↻2h  ·  7j : ↻96h  ·  budget',
+      '42k/200k  ·  5h : ↻2h  ·  7j : ↻96h  ·  budget',
     )
   }
 })
@@ -64,7 +64,7 @@ test('gives each window its own countdown', async ($, on) => {
 test('tells an empty context from an unknown one', async ($, on) => {
   setup(on)
   await $.session.measure({ context: { tokens: 0, window: 200000 }, rateLimits: [], changed: ['context'] })
-  expect((await read($, 'desktop')).text).toBe('Contexte 0/200k')
+  expect((await read($, 'desktop')).text).toBe('0/200k')
   await $.session.measure({ context: { window: 200000 }, rateLimits: [], changed: ['context'] })
   expect((await read($, 'desktop')).text).toBeUndefined()
 })
@@ -98,12 +98,12 @@ test('follows the windows as they come and go', async ($, on) => {
   const context = { tokens: 42000, window: 200000 }
   await $.session.measure({ context, rateLimits: [{ kind: 'five_hour', percentUsed: 75 }], cost: { usd: 2 }, changed: ['rateLimits'] })
   expect(await read($, 'desktop')).toEqual({
-    text: 'Contexte 42k/200k  ·  5h',
+    text: '42k/200k  ·  5h',
     fill: undefined,
   })
   // Les fenêtres disparaissent : le coût revient.
   await $.session.measure({ context, rateLimits: [], cost: { usd: 2 }, changed: ['rateLimits'] })
-  expect(await read($, 'desktop')).toEqual({ text: 'Contexte 42k/200k  ·  ≈ 2.00 $ (estim.)', fill: undefined })
+  expect(await read($, 'desktop')).toEqual({ text: '42k/200k  ·  ≈ 2.00 $ (estim.)', fill: undefined })
 })
 
 test('lets a measure override what the session start read', async ($, on) => {
@@ -113,14 +113,14 @@ test('lets a measure override what the session start read', async ($, on) => {
     value: { startedAt: 0, context: { tokens: 42000, window: 200000 }, rateLimits: [{ kind: 'five_hour', percentUsed: 23.5 }] },
   }))
   await $.session.start({ cwd: '/projet', surface: 'terminal', isInteractive: true })
-  expect((await read($, 'desktop')).text).toBe('Contexte 42k/200k  ·  5h')
+  expect((await read($, 'desktop')).text).toBe('42k/200k  ·  5h')
   await $.session.measure({
     context: { tokens: 90000, window: 200000 },
     rateLimits: [{ kind: 'five_hour', percentUsed: 92 }],
     changed: ['context', 'rateLimits'],
   })
   expect(await read($, 'desktop')).toEqual({
-    text: 'Contexte 90k/200k  ·  5h',
+    text: '90k/200k  ·  5h',
     fill: undefined,
   })
 })

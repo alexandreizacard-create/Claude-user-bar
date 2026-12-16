@@ -55,7 +55,7 @@ export const register: Register = on => {
 
     const parts: string[] = []
     if (u.tokens !== null) {
-      parts.push(`Contexte ${k(u.tokens)}/${k(u.window)}`)
+      parts.push(`${k(u.tokens)}/${k(u.window)}`)
     }
     const isReset = (l: Usage['limits'][number]) => l.resetsAt !== undefined && Date.parse(l.resetsAt) <= now
     for (const l of u.limits) {

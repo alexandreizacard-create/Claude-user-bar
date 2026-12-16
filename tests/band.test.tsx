@@ -21,7 +21,7 @@ test('fills the band at session start, before any measure', async ($, on) => {
   await $.session.start({ cwd: '/projet', surface: 'terminal', isInteractive: true })
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
-    expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k  ·  5h')
+    expect((await ui.find({ type: 'Text' }))?.text).toBe('42k/200k  ·  5h')
     await ui.unmount()
   }
 })
@@ -39,14 +39,14 @@ test('redraws a mounted band after each measure', async ($, on) => {
       rateLimits: [{ kind: 'five_hour', percentUsed: 23.5 }],
       changed: ['context', 'rateLimits'],
     })
-    expect(await text()).toBe('Contexte 42k/200k  ·  5h')
+    expect(await text()).toBe('42k/200k  ·  5h')
 
     await $.session.measure({
       context: { tokens: 150000, window: 200000 },
       rateLimits: [{ kind: 'five_hour', percentUsed: 91 }],
       changed: ['context', 'rateLimits'],
     })
-    expect(await text()).toBe('Contexte 150k/200k  ·  5h')
+    expect(await text()).toBe('150k/200k  ·  5h')
 
     await ui.unmount()
   }
@@ -68,7 +68,7 @@ test('gives the band up while a survey holds it', async ($, on) => {
       if (hasSurvey) {
         expect(text).toBeUndefined()
       } else {
-        expect(text).toBe('Contexte 42k/200k  ·  5h')
+        expect(text).toBe('42k/200k  ·  5h')
       }
     }
   }
@@ -87,7 +87,7 @@ test('keeps drawing while the band is collapsed', async ($, on) => {
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     for (const isCollapsed of [true, false]) {
       const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: { isCollapsed } as never })
-      expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k  ·  5h')
+      expect((await ui.find({ type: 'Text' }))?.text).toBe('42k/200k  ·  5h')
       await ui.unmount()
     }
   }
@@ -106,7 +106,7 @@ test('draws the same band when it has the keyboard', async ($, on) => {
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     for (const isFocused of [true, false, undefined]) {
       const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: { isFocused } as never })
-      expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k  ·  5h')
+      expect((await ui.find({ type: 'Text' }))?.text).toBe('42k/200k  ·  5h')
       expect(await ui.findAll({ type: 'Button' })).toHaveLength(0)
       expect(await ui.findAll({ type: 'Input' })).toHaveLength(0)
       await ui.unmount()
@@ -134,7 +134,7 @@ test("draws the same band under an agent's transcript", async ($, on) => {
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     for (const view of views) {
       const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: { view } as never })
-      expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k  ·  5h')
+      expect((await ui.find({ type: 'Text' }))?.text).toBe('42k/200k  ·  5h')
       await ui.unmount()
     }
   }
