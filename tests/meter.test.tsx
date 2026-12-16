@@ -94,3 +94,43 @@ test('keeps the whole band when it has little room', async ($, on) => {
     }
   }
 })
+
+test('shows an exceeded spend limit as an empty, red, full bar', async ($, on) => {
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  mock.clock(on)
+  const read = async (surface: 'terminal' | 'desktop' | 'mobile') => {
+    const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
+    const text = (await ui.find({ type: 'Text' }))?.text
+    const fill = (await ui.find({ type: 'Box', key: 'fill' }))?.props
+    await ui.unmount()
+    return { text, fill }
+  }
+
+  // Un budget dépassé (plus de 100 %) l'emporte sur les autres fenêtres : barre pleine et rouge,
+  // reste à 0 % et non négatif.
+  await $.session.measure({
+    context: { tokens: 42000, window: 200000 },
+    rateLimits: [
+      { kind: 'five_hour', percentUsed: 23.5 },
+      { kind: 'spend_limit', percentUsed: 137.2 },
+    ],
+    changed: ['rateLimits'],
+  })
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    expect(await read(surface)).toEqual({
+      text: 'Contexte 42k/200k (21%)  ·  5h : 77% restant  ·  budget : 0% restant',
+      fill: expect.objectContaining({ width: '100%', backgroundColor: 'error' }),
+    })
+  }
+
+  // Pile à 100 % : même affichage.
+  await $.session.measure({
+    context: { tokens: 42000, window: 200000 },
+    rateLimits: [{ kind: 'spend_limit', percentUsed: 100 }],
+    changed: ['rateLimits'],
+  })
+  expect(await read('desktop')).toEqual({
+    text: 'Contexte 42k/200k (21%)  ·  budget : 0% restant',
+    fill: expect.objectContaining({ width: '100%', backgroundColor: 'error' }),
+  })
+})
