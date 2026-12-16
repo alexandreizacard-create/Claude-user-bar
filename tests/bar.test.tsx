@@ -174,3 +174,39 @@ test('shows the context fill and its percentage', async ($, on) => {
   })
   expect(await line('desktop')).toBe('5h : 77% restant')
 })
+
+test('labels each rate-limit window', async ($, on) => {
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  mock.clock(on)
+  const line = async (surface: 'terminal' | 'desktop' | 'mobile') => {
+    const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
+    const t = await ui.find({ type: 'Text' })
+    await ui.unmount()
+    return t?.text
+  }
+
+  // Sans remplissage du contexte, la ligne ne montre que les fenêtres, dans l'ordre reçu.
+  await $.session.measure({
+    context: { window: 200000 },
+    rateLimits: [
+      { kind: 'seven_day', percentUsed: 8 },
+      { kind: 'five_hour', percentUsed: 23.5 },
+      { kind: 'spend_limit', percentUsed: 40 },
+      { kind: 'seven_day_opus', percentUsed: 12 }, // genre inconnu : nom brut
+    ],
+    changed: ['rateLimits'],
+  })
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    expect(await line(surface)).toBe(
+      '7j : 92% restant  ·  5h : 77% restant  ·  budget : 60% restant  ·  seven_day_opus : 88% restant',
+    )
+  }
+
+  // Une limite de dépense dépassée (plus de 100 % utilisés) n'affiche pas de reste négatif.
+  await $.session.measure({
+    context: { window: 200000 },
+    rateLimits: [{ kind: 'spend_limit', percentUsed: 112.5 }],
+    changed: ['rateLimits'],
+  })
+  expect(await line('desktop')).toBe('budget : 0% restant')
+})
