@@ -64,9 +64,9 @@ export const register: Register = on => {
         parts.push(`${LABELS[l.kind] ?? l.kind} : remis à zéro`)
         continue
       }
-      const left = Math.max(0, Math.round(100 - l.percentUsed))
-      // Le compte à rebours remplace le pourcentage ; sans heure de remise à zéro, on garde le pourcentage.
-      parts.push(`${LABELS[l.kind] ?? l.kind} :${l.resetsAt ? resetIn(now, l.resetsAt) : ` ${left}%`}`)
+      // Pas de pourcentage (la barre le montre) : le compte à rebours seul, ou le nom de la fenêtre sans heure de remise à zéro.
+      const label = LABELS[l.kind] ?? l.kind
+      parts.push(l.resetsAt ? `${label} :${resetIn(now, l.resetsAt)}` : label)
     }
     if (u.usd !== null && u.limits.length === 0) parts.push(`≈ ${u.usd.toFixed(2)} $ (estim.)`)
     if (parts.length === 0) return next(e)
