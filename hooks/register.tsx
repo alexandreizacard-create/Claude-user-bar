@@ -7,7 +7,11 @@ const usage = atom({ plugin: 'usage-bar', key: 'usage' } as const, null)
 
 const LABELS: Record<string, string> = { five_hour: '5h', seven_day: '7j', spend_limit: 'budget' }
 
-const k = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : `${n}`)
+const k = (n: number) => {
+  if (n < 1000) return `${n}`
+  if (Math.round(n / 1000) < 1000) return `${Math.round(n / 1000)}k`
+  return `${Math.round(n / 100_000) / 10}M`
+}
 
 const resetIn = (now: number, iso?: string) => {
   if (!iso) return ''
