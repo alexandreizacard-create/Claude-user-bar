@@ -21,9 +21,32 @@ test('shows context and credits left', async ($, on) => {
 })
 
 test('nothing before the first measure', async $ => {
-  const ui = await $.ui.mount({ plugin: 'usage-bar', surface: 'desktop', component: 'AbovePrompt', props: {} as never })
-  expect(await ui.find({ type: 'Text' })).toBeUndefined()
-  await ui.unmount()
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
+    expect(await ui.find({ type: 'Text' })).toBeUndefined()
+    expect(await ui.find({ type: 'Box', key: 'track' })).toBeUndefined()
+    expect(await ui.find({ type: 'Box', key: 'fill' })).toBeUndefined()
+    await ui.unmount()
+  }
+})
+
+test('fills the band at session start, before any measure', async ($, on) => {
+  mock.clock(on)
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.usage', () => ({
+    value: {
+      startedAt: 0,
+      context: { tokens: 42000, window: 200000 },
+      rateLimits: [{ kind: 'five_hour', percentUsed: 23.5 }],
+    },
+  }))
+  await $.session.start({ cwd: '/projet', surface: 'terminal', isInteractive: true })
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
+    expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k (21%)  ·  5h : 77% restant')
+    expect(await ui.find({ type: 'Box', key: 'fill' })).toBeDefined()
+    await ui.unmount()
+  }
 })
 
 test('shows the estimated cost off a subscription', async ($, on) => {
