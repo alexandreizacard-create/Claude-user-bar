@@ -78,3 +78,63 @@ test('shows the time left before each window resets', async ($, on) => {
   await clock.advance(10 * 60_000)
   expect(await line('desktop')).toBe('Contexte 42k/200k (21%)  ·  5h : 77% restant ↻2h00')
 })
+
+test('colors the bar by the most used window', async ($, on) => {
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  mock.clock(on)
+  // Les Box dans l'ordre du document : la colonne, le fond de la barre, son remplissage.
+  const bar = async (surface: 'terminal' | 'desktop' | 'mobile') => {
+    const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
+    const boxes = await ui.findAll({ type: 'Box' })
+    await ui.unmount()
+    const [, track, fill] = boxes
+    return track && fill ? { track: track.props, fill: fill.props } : undefined
+  }
+  const measure = (fiveHour: number, sevenDay: number) =>
+    $.session.measure({
+      context: { tokens: 42000, window: 200000 },
+      rateLimits: [
+        { kind: 'five_hour', percentUsed: fiveHour },
+        { kind: 'seven_day', percentUsed: sevenDay },
+      ],
+      changed: ['rateLimits'],
+    })
+
+  const cases = [
+    { fiveHour: 23.5, sevenDay: 8, width: '24%', color: 'success' },
+    { fiveHour: 10, sevenDay: 69.4, width: '69%', color: 'success' },
+    { fiveHour: 70, sevenDay: 8, width: '70%', color: 'warning' },
+    { fiveHour: 89.4, sevenDay: 8, width: '89%', color: 'warning' },
+    { fiveHour: 20, sevenDay: 90, width: '90%', color: 'error' },
+    { fiveHour: 104, sevenDay: 8, width: '100%', color: 'error' },
+  ]
+  for (const { fiveHour, sevenDay, width, color } of cases) {
+    await measure(fiveHour, sevenDay)
+    expect(await bar('terminal')).toEqual({
+      track: expect.objectContaining({ width: '100%', height: 1, backgroundColor: 'userMessageBackground' }),
+      fill: expect.objectContaining({ width, height: 1, backgroundColor: color }),
+    })
+    for (const surface of ['desktop', 'mobile'] as const) {
+      expect(await bar(surface)).toEqual({
+        track: expect.objectContaining({ width: '100%', height: 0.3, backgroundColor: 'promptBorder' }),
+        fill: expect.objectContaining({ width, height: 0.3, backgroundColor: color }),
+      })
+    }
+  }
+})
+
+test('draws no bar without a rate-limit window', async ($, on) => {
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  mock.clock(on)
+  await $.session.measure({
+    context: { tokens: 42000, window: 200000 },
+    rateLimits: [],
+    cost: { usd: 1.234 },
+    changed: ['context', 'cost'],
+  })
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
+    expect(await ui.findAll({ type: 'Box' })).toHaveLength(1)
+    await ui.unmount()
+  }
+})
