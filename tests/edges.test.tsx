@@ -61,29 +61,6 @@ test('gives each window its own countdown', async ($, on) => {
   }
 })
 
-test('rounds the bar width', async ($, on) => {
-  setup(on)
-  const cases = [
-    { used: 0, width: '0%' },
-    { used: 0.4, width: '0%' },
-    { used: 0.5, width: '1%' }, // 0,5 % utilisé arrondi à 1
-    { used: 49.5, width: '50%' },
-    { used: 99.6, width: '100%' },
-  ]
-  for (const { used, width } of cases) {
-    await $.session.measure({
-      context: { tokens: 42000, window: 200000 },
-      rateLimits: [{ kind: 'five_hour', percentUsed: used }],
-      changed: ['rateLimits'],
-    })
-    for (const surface of SURFACES) {
-      const { text, fill } = await read($, surface)
-      expect(text).toBe('Contexte 42k/200k  ·  5h')
-      expect(fill).toEqual(expect.objectContaining({ width }))
-    }
-  }
-})
-
 test('tells an empty context from an unknown one', async ($, on) => {
   setup(on)
   await $.session.measure({ context: { tokens: 0, window: 200000 }, rateLimits: [], changed: ['context'] })
@@ -122,9 +99,9 @@ test('follows the windows as they come and go', async ($, on) => {
   await $.session.measure({ context, rateLimits: [{ kind: 'five_hour', percentUsed: 75 }], cost: { usd: 2 }, changed: ['rateLimits'] })
   expect(await read($, 'desktop')).toEqual({
     text: 'Contexte 42k/200k  ·  5h',
-    fill: expect.objectContaining({ width: '75%', backgroundColor: 'warning' }),
+    fill: undefined,
   })
-  // Les fenêtres disparaissent : la barre s'en va et le coût revient.
+  // Les fenêtres disparaissent : le coût revient.
   await $.session.measure({ context, rateLimits: [], cost: { usd: 2 }, changed: ['rateLimits'] })
   expect(await read($, 'desktop')).toEqual({ text: 'Contexte 42k/200k  ·  ≈ 2.00 $ (estim.)', fill: undefined })
 })
@@ -144,6 +121,6 @@ test('lets a measure override what the session start read', async ($, on) => {
   })
   expect(await read($, 'desktop')).toEqual({
     text: 'Contexte 90k/200k  ·  5h',
-    fill: expect.objectContaining({ width: '92%', backgroundColor: 'error' }),
+    fill: undefined,
   })
 })

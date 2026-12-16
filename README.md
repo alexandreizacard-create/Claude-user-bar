@@ -3,12 +3,10 @@
 Une ligne discrète au-dessus du champ de saisie de Claude Code, mise à jour en temps réel :
 
     Contexte 42k/200k  ·  5h : ↻2h  ·  7j : ↻96h
-    ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ (fine barre : la fenêtre la plus entamée)
 
 - **Contexte** : tokens de la conversation en cours / taille de la fenêtre du modèle.
-- **5h / 7j** : temps avant la remise à zéro de tes limites d'abonnement (communes à Claude Code et claude.ai) ; la part consommée se lit sur la barre.
+- **5h / 7j** : temps avant la remise à zéro de tes limites d'abonnement (communes à Claude Code et claude.ai).
 - Hors abonnement (clé API), affiche à la place le coût estimé de la session en $.
-- La barre passe à l'orange à 70 % et au rouge à 90 %.
 
 ## Installation
 
@@ -49,5 +47,5 @@ Dans une session Claude Code, `/plugin` ouvre le gestionnaire de plugins, d'où 
 
 Pour les mainteneurs : `update` ne récupère une nouvelle version que si le champ `version` de `.claude-plugin/plugin.json` a changé. Augmente-le à chaque publication.
 
-Limite : la barre n'existe que dans Claude Code ; le chat claude.ai n'accepte pas de mods.
+Limite : le bandeau n'existe que dans Claude Code ; le chat claude.ai n'accepte pas de mods.
 Les limites 5 h / 7 j sont toutefois partagées, donc l'usage du chat s'y reflète.
