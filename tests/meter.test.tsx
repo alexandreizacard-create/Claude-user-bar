@@ -86,9 +86,10 @@ test('keeps the whole band when it has little room', async ($, on) => {
       expect((await ui.find({ type: 'Text' }))?.text).toBe(
         'Contexte 42k/200k (21%)  ·  5h : 25% restant  ·  7j : 92% restant',
       )
-      expect((await ui.find({ type: 'Box', key: 'track' }))?.props).toEqual(expect.objectContaining({ width: '100%' }))
+      const thin = surface === 'terminal' ? { height: 1, backgroundColor: 'userMessageBackground' } : { height: 0.3, backgroundColor: 'promptBorder' }
+      expect((await ui.find({ type: 'Box', key: 'track' }))?.props).toEqual(expect.objectContaining({ width: '100%', ...thin }))
       expect((await ui.find({ type: 'Box', key: 'fill' }))?.props).toEqual(
-        expect.objectContaining({ width: '75%', backgroundColor: 'warning' }),
+        expect.objectContaining({ width: '75%', height: thin.height, backgroundColor: 'warning' }),
       )
       await ui.unmount()
     }
