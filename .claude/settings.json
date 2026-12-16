@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api repos/alexandreizacard-create/Claude-user-bar/pulls *)",
+      "Bash(gh api -X PUT repos/alexandreizacard-create/Claude-user-bar/pulls/*/merge *)"
+    ]
+  }
+}
