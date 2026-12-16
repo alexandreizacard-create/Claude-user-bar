@@ -374,3 +374,35 @@ test('draws the same band when it has the keyboard', async ($, on) => {
     }
   }
 })
+
+test("draws the same band under an agent's transcript", async ($, on) => {
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  mock.clock(on)
+  await $.session.measure({
+    context: { tokens: 42000, window: 200000 },
+    rateLimits: [{ kind: 'five_hour', percentUsed: 75 }],
+    changed: ['context', 'rateLimits'],
+  })
+  // Les chiffres sont ceux de la session (limites du compte, contexte de la conversation
+  // principale) : la vue d'un agent, remontée ou non, ne change ni le contenu ni la taille.
+  const views = [
+    {},
+    { isScrolledBack: true },
+    { agentId: 'agent-1' },
+    { agentId: 'agent-1', isScrolledBack: false },
+    { agentId: 'agent-1', isScrolledBack: true },
+  ]
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    for (const view of views) {
+      const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: { view } as never })
+      expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k (21%)  ·  5h : 25% restant')
+      expect((await ui.find({ type: 'Box', key: 'track' }))?.props).toEqual(
+        expect.objectContaining({ width: '100%', height: surface === 'terminal' ? 1 : 0.3 }),
+      )
+      expect((await ui.find({ type: 'Box', key: 'fill' }))?.props).toEqual(
+        expect.objectContaining({ width: '75%', backgroundColor: 'warning' }),
+      )
+      await ui.unmount()
+    }
+  }
+})
