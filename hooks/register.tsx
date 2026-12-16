@@ -15,7 +15,7 @@ const k = (n: number) => {
 
 const resetIn = (now: number, iso?: string) => {
   if (!iso) return ''
-  const min = Math.max(0, Math.round((Date.parse(iso) - now) / 60000))
+  const min = Math.max(1, Math.ceil((Date.parse(iso) - now) / 60000))
   if (min >= 1440) return ` ↻${Math.round(min / 1440)}j`
   if (min >= 60) return ` ↻${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}`
   return ` ↻${min}min`
@@ -59,7 +59,12 @@ export const register: Register = on => {
     if (u.tokens !== null) {
       parts.push(`Contexte ${k(u.tokens)}/${k(u.window)} (${Math.round((u.tokens / u.window) * 100)}%)`)
     }
+    const isReset = (l: Usage['limits'][number]) => l.resetsAt !== undefined && Date.parse(l.resetsAt) <= now
     for (const l of u.limits) {
+      if (isReset(l)) {
+        parts.push(`${LABELS[l.kind] ?? l.kind} : remis à zéro`)
+        continue
+      }
       const left = Math.max(0, Math.round(100 - l.percentUsed))
       parts.push(`${LABELS[l.kind] ?? l.kind} : ${left}% restant${resetIn(now, l.resetsAt)}`)
     }
@@ -67,7 +72,10 @@ export const register: Register = on => {
     if (parts.length === 0) return next(e)
 
     // Barre fine : la fenêtre la plus entamée.
-    const worst = u.limits.reduce<number | null>((w, l) => (w === null || l.percentUsed > w ? l.percentUsed : w), null)
+    const worst = u.limits.reduce<number | null>((w, l) => {
+      const used = isReset(l) ? 0 : l.percentUsed
+      return w === null || used > w ? used : w
+    }, null)
     const pct = Math.min(100, Math.max(0, Math.round(worst ?? 0)))
     const color = pct >= 90 ? 'error' : pct >= 70 ? 'warning' : 'success'
 
