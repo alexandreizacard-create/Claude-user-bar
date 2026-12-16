@@ -26,14 +26,14 @@ test('shows the time left before each window resets', async ($, on) => {
   for (const { min, shown } of cases) {
     await measure(inMin(min))
     for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
-      expect(await line(surface)).toBe(`Contexte 42k/200k (21%)  ·  5h : 77% restant ${shown}`)
+      expect(await line(surface)).toBe(`Contexte 42k/200k (21%)  ·  5h : 77% ${shown}`)
     }
   }
 
   // Le compte à rebours suit l'horloge du moteur.
   await measure(inMin(2 * 60 + 10))
   await clock.advance(10 * 60_000)
-  expect(await line('desktop')).toBe('Contexte 42k/200k (21%)  ·  5h : 77% restant ↻2h')
+  expect(await line('desktop')).toBe('Contexte 42k/200k (21%)  ·  5h : 77% ↻2h')
 })
 
 test('never counts down below zero once a reset is past', async ($, on) => {
@@ -57,8 +57,8 @@ test('never counts down below zero once a reset is past', async ($, on) => {
     { resetsAt: at(-3 * 3_600_000), shown: 'remis à zéro' }, // dépassée depuis 3 h
     { resetsAt: at(-60_000), shown: 'remis à zéro' }, // dépassée depuis 1 min
     { resetsAt: at(0), shown: 'remis à zéro' }, // pile maintenant
-    { resetsAt: at(29_000), shown: '77% restant ↻1min' }, // moins d'une demi-minute
-    { resetsAt: at(31_000), shown: '77% restant ↻1min' }, // plus d'une demi-minute
+    { resetsAt: at(29_000), shown: '77% ↻1min' }, // moins d'une demi-minute
+    { resetsAt: at(31_000), shown: '77% ↻1min' }, // plus d'une demi-minute
   ]
   for (const { resetsAt, shown } of cases) {
     await measure(resetsAt)
@@ -69,7 +69,7 @@ test('never counts down below zero once a reset is past', async ($, on) => {
 
   // Sans nouvelle mesure, l'horloge qui passe l'heure de remise à zéro ne fait pas descendre sous zéro.
   await measure(at(2 * 60_000))
-  expect(await line('desktop')).toBe('Contexte 42k/200k (21%)  ·  5h : 77% restant ↻2min')
+  expect(await line('desktop')).toBe('Contexte 42k/200k (21%)  ·  5h : 77% ↻2min')
   await clock.advance(10 * 60_000)
   expect(await line('desktop')).toBe('Contexte 42k/200k (21%)  ·  5h : remis à zéro')
 })
