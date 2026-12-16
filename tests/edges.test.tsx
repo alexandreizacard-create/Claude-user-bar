@@ -38,7 +38,7 @@ test('formats the countdown at each unit boundary', async ($, on) => {
       changed: ['rateLimits'],
     })
     for (const surface of SURFACES) {
-      expect((await read($, surface)).text).toBe(`Contexte 42k/200k (21%)  ·  5h : ${shown}`)
+      expect((await read($, surface)).text).toBe(`Contexte 42k/200k  ·  5h : ${shown}`)
     }
   }
 })
@@ -56,7 +56,7 @@ test('gives each window its own countdown', async ($, on) => {
   })
   for (const surface of SURFACES) {
     expect((await read($, surface)).text).toBe(
-      'Contexte 42k/200k (21%)  ·  5h : ↻2h  ·  7j : ↻96h  ·  budget',
+      'Contexte 42k/200k  ·  5h : ↻2h  ·  7j : ↻96h  ·  budget',
     )
   }
 })
@@ -78,7 +78,7 @@ test('rounds the bar width', async ($, on) => {
     })
     for (const surface of SURFACES) {
       const { text, fill } = await read($, surface)
-      expect(text).toBe('Contexte 42k/200k (21%)  ·  5h')
+      expect(text).toBe('Contexte 42k/200k  ·  5h')
       expect(fill).toEqual(expect.objectContaining({ width }))
     }
   }
@@ -87,7 +87,7 @@ test('rounds the bar width', async ($, on) => {
 test('tells an empty context from an unknown one', async ($, on) => {
   setup(on)
   await $.session.measure({ context: { tokens: 0, window: 200000 }, rateLimits: [], changed: ['context'] })
-  expect((await read($, 'desktop')).text).toBe('Contexte 0/200k (0%)')
+  expect((await read($, 'desktop')).text).toBe('Contexte 0/200k')
   await $.session.measure({ context: { window: 200000 }, rateLimits: [], changed: ['context'] })
   expect((await read($, 'desktop')).text).toBeUndefined()
 })
@@ -121,12 +121,12 @@ test('follows the windows as they come and go', async ($, on) => {
   const context = { tokens: 42000, window: 200000 }
   await $.session.measure({ context, rateLimits: [{ kind: 'five_hour', percentUsed: 75 }], cost: { usd: 2 }, changed: ['rateLimits'] })
   expect(await read($, 'desktop')).toEqual({
-    text: 'Contexte 42k/200k (21%)  ·  5h',
+    text: 'Contexte 42k/200k  ·  5h',
     fill: expect.objectContaining({ width: '75%', backgroundColor: 'warning' }),
   })
   // Les fenêtres disparaissent : la barre s'en va et le coût revient.
   await $.session.measure({ context, rateLimits: [], cost: { usd: 2 }, changed: ['rateLimits'] })
-  expect(await read($, 'desktop')).toEqual({ text: 'Contexte 42k/200k (21%)  ·  ≈ 2.00 $ (estim.)', fill: undefined })
+  expect(await read($, 'desktop')).toEqual({ text: 'Contexte 42k/200k  ·  ≈ 2.00 $ (estim.)', fill: undefined })
 })
 
 test('lets a measure override what the session start read', async ($, on) => {
@@ -136,14 +136,14 @@ test('lets a measure override what the session start read', async ($, on) => {
     value: { startedAt: 0, context: { tokens: 42000, window: 200000 }, rateLimits: [{ kind: 'five_hour', percentUsed: 23.5 }] },
   }))
   await $.session.start({ cwd: '/projet', surface: 'terminal', isInteractive: true })
-  expect((await read($, 'desktop')).text).toBe('Contexte 42k/200k (21%)  ·  5h')
+  expect((await read($, 'desktop')).text).toBe('Contexte 42k/200k  ·  5h')
   await $.session.measure({
     context: { tokens: 90000, window: 200000 },
     rateLimits: [{ kind: 'five_hour', percentUsed: 92 }],
     changed: ['context', 'rateLimits'],
   })
   expect(await read($, 'desktop')).toEqual({
-    text: 'Contexte 90k/200k (45%)  ·  5h',
+    text: 'Contexte 90k/200k  ·  5h',
     fill: expect.objectContaining({ width: '92%', backgroundColor: 'error' }),
   })
 })
