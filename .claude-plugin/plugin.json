@@ -1,6 +1,6 @@
 {
   "name": "usage-bar",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Barre discrète : tokens du contexte et crédits restants (fenêtres 5 h / 7 j) en temps réel",
   "author": {
     "name": "alexandreizacard-create"
