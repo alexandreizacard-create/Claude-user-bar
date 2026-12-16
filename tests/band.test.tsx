@@ -4,8 +4,6 @@ test('nothing before the first measure', async $ => {
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
     expect(await ui.find({ type: 'Text' })).toBeUndefined()
-    expect(await ui.find({ type: 'Box', key: 'track' })).toBeUndefined()
-    expect(await ui.find({ type: 'Box', key: 'fill' })).toBeUndefined()
     await ui.unmount()
   }
 })
@@ -24,7 +22,6 @@ test('fills the band at session start, before any measure', async ($, on) => {
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
     expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k  ·  5h')
-    expect(await ui.find({ type: 'Box', key: 'fill' })).toBeDefined()
     await ui.unmount()
   }
 })
@@ -36,7 +33,6 @@ test('redraws a mounted band after each measure', async ($, on) => {
     // Le bandeau reste monté : c'est la mesure seule qui doit le redessiner.
     const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: {} as never })
     const text = async () => (await ui.find({ type: 'Text' }))?.text
-    const fill = async () => (await ui.find({ type: 'Box', key: 'fill' }))?.props
 
     await $.session.measure({
       context: { tokens: 42000, window: 200000 },
@@ -44,7 +40,6 @@ test('redraws a mounted band after each measure', async ($, on) => {
       changed: ['context', 'rateLimits'],
     })
     expect(await text()).toBe('Contexte 42k/200k  ·  5h')
-    expect(await fill()).toEqual(expect.objectContaining({ width: '24%', backgroundColor: 'success' }))
 
     await $.session.measure({
       context: { tokens: 150000, window: 200000 },
@@ -52,7 +47,6 @@ test('redraws a mounted band after each measure', async ($, on) => {
       changed: ['context', 'rateLimits'],
     })
     expect(await text()).toBe('Contexte 150k/200k  ·  5h')
-    expect(await fill()).toEqual(expect.objectContaining({ width: '91%', backgroundColor: 'error' }))
 
     await ui.unmount()
   }
@@ -70,14 +64,11 @@ test('gives the band up while a survey holds it', async ($, on) => {
     for (const hasSurvey of [true, false]) {
       const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: { hasSurvey } as never })
       const text = (await ui.find({ type: 'Text' }))?.text
-      const fill = await ui.find({ type: 'Box', key: 'fill' })
       await ui.unmount()
       if (hasSurvey) {
         expect(text).toBeUndefined()
-        expect(fill).toBeUndefined()
       } else {
         expect(text).toBe('Contexte 42k/200k  ·  5h')
-        expect(fill).toBeDefined()
       }
     }
   }
@@ -97,11 +88,6 @@ test('keeps drawing while the band is collapsed', async ($, on) => {
     for (const isCollapsed of [true, false]) {
       const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: { isCollapsed } as never })
       expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k  ·  5h')
-      const thin = surface === 'terminal' ? { height: 1, backgroundColor: 'userMessageBackground' } : { height: 0.3, backgroundColor: 'promptBorder' }
-      expect((await ui.find({ type: 'Box', key: 'track' }))?.props).toEqual(expect.objectContaining({ width: '100%', ...thin }))
-      expect((await ui.find({ type: 'Box', key: 'fill' }))?.props).toEqual(
-        expect.objectContaining({ width: '75%', height: thin.height, backgroundColor: 'warning' }),
-      )
       await ui.unmount()
     }
   }
@@ -121,11 +107,6 @@ test('draws the same band when it has the keyboard', async ($, on) => {
     for (const isFocused of [true, false, undefined]) {
       const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: { isFocused } as never })
       expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k  ·  5h')
-      const thin = surface === 'terminal' ? { height: 1, backgroundColor: 'userMessageBackground' } : { height: 0.3, backgroundColor: 'promptBorder' }
-      expect((await ui.find({ type: 'Box', key: 'track' }))?.props).toEqual(expect.objectContaining({ width: '100%', ...thin }))
-      expect((await ui.find({ type: 'Box', key: 'fill' }))?.props).toEqual(
-        expect.objectContaining({ width: '75%', height: thin.height, backgroundColor: 'warning' }),
-      )
       expect(await ui.findAll({ type: 'Button' })).toHaveLength(0)
       expect(await ui.findAll({ type: 'Input' })).toHaveLength(0)
       await ui.unmount()
@@ -154,11 +135,6 @@ test("draws the same band under an agent's transcript", async ($, on) => {
     for (const view of views) {
       const ui = await $.ui.mount({ plugin: 'usage-bar', surface, component: 'AbovePrompt', props: { view } as never })
       expect((await ui.find({ type: 'Text' }))?.text).toBe('Contexte 42k/200k  ·  5h')
-      const thin = surface === 'terminal' ? { height: 1, backgroundColor: 'userMessageBackground' } : { height: 0.3, backgroundColor: 'promptBorder' }
-      expect((await ui.find({ type: 'Box', key: 'track' }))?.props).toEqual(expect.objectContaining({ width: '100%', ...thin }))
-      expect((await ui.find({ type: 'Box', key: 'fill' }))?.props).toEqual(
-        expect.objectContaining({ width: '75%', height: thin.height, backgroundColor: 'warning' }),
-      )
       await ui.unmount()
     }
   }

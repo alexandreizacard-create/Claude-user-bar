@@ -52,7 +52,6 @@ export const register: Register = on => {
 
     const { Box, Text } = $.ui.resolve(e)
     const now = await $.clock.now()
-    const terminal = e.surface === 'terminal'
 
     const parts: string[] = []
     if (u.tokens !== null) {
@@ -64,29 +63,16 @@ export const register: Register = on => {
         parts.push(`${LABELS[l.kind] ?? l.kind} : remis à zéro`)
         continue
       }
-      // Pas de pourcentage (la barre le montre) : le compte à rebours seul, ou le nom de la fenêtre sans heure de remise à zéro.
+      // Le compte à rebours seul, ou le nom de la fenêtre sans heure de remise à zéro.
       const label = LABELS[l.kind] ?? l.kind
       parts.push(l.resetsAt ? `${label} :${resetIn(now, l.resetsAt)}` : label)
     }
     if (u.usd !== null && u.limits.length === 0) parts.push(`≈ ${u.usd.toFixed(2)} $ (estim.)`)
     if (parts.length === 0) return next(e)
 
-    // Barre fine : la fenêtre la plus entamée.
-    const worst = u.limits.reduce<number | null>((w, l) => {
-      const used = isReset(l) ? 0 : l.percentUsed
-      return w === null || used > w ? used : w
-    }, null)
-    const pct = Math.min(100, Math.max(0, Math.round(worst ?? 0)))
-    const color = pct >= 90 ? 'error' : pct >= 70 ? 'warning' : 'success'
-
     return (
-      <Box flexDirection="column" gap="xs">
+      <Box flexDirection="column">
         <Text dimColor>{parts.join('  ·  ')}</Text>
-        {worst !== null && (
-          <Box key="track" width="100%" height={terminal ? 1 : 0.3} backgroundColor={terminal ? 'userMessageBackground' : 'promptBorder'}>
-            <Box key="fill" width={`${pct}%`} height={terminal ? 1 : 0.3} backgroundColor={color} />
-          </Box>
-        )}
       </Box>
     )
   })
