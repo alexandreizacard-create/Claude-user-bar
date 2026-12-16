@@ -16,8 +16,7 @@ const k = (n: number) => {
 const resetIn = (now: number, iso?: string) => {
   if (!iso) return ''
   const min = Math.max(1, Math.ceil((Date.parse(iso) - now) / 60000))
-  if (min >= 1440) return ` ↻${Math.round(min / 60)}h`
-  if (min >= 60) return ` ↻${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}`
+  if (min >= 60) return ` ↻${Math.round(min / 60)}h`
   return ` ↻${min}min`
 }
 

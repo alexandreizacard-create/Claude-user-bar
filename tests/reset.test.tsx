@@ -19,8 +19,8 @@ test('shows the time left before each window resets', async ($, on) => {
 
   const cases = [
     { min: 45, shown: '↻45min' },
-    { min: 2 * 60 + 10, shown: '↻2h10' },
-    { min: 60 + 5, shown: '↻1h05' },
+    { min: 2 * 60 + 10, shown: '↻2h' },
+    { min: 60 + 5, shown: '↻1h' },
     { min: 4 * 1440, shown: '↻96h' },
   ]
   for (const { min, shown } of cases) {
@@ -33,7 +33,7 @@ test('shows the time left before each window resets', async ($, on) => {
   // Le compte à rebours suit l'horloge du moteur.
   await measure(inMin(2 * 60 + 10))
   await clock.advance(10 * 60_000)
-  expect(await line('desktop')).toBe('Contexte 42k/200k (21%)  ·  5h : 77% restant ↻2h00')
+  expect(await line('desktop')).toBe('Contexte 42k/200k (21%)  ·  5h : 77% restant ↻2h')
 })
 
 test('never counts down below zero once a reset is past', async ($, on) => {

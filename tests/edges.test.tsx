@@ -25,8 +25,8 @@ test('formats the countdown at each unit boundary', async ($, on) => {
   setup(on)
   const cases = [
     { min: 59, shown: '↻59min' },
-    { min: 60, shown: '↻1h00' },
-    { min: 23 * 60 + 59, shown: '↻23h59' },
+    { min: 60, shown: '↻1h' },
+    { min: 23 * 60 + 59, shown: '↻24h' },
     { min: 24 * 60, shown: '↻24h' },
     { min: 36 * 60, shown: '↻36h' },
     { min: 35 * 60 + 59, shown: '↻36h' },
@@ -56,7 +56,7 @@ test('gives each window its own countdown', async ($, on) => {
   })
   for (const surface of SURFACES) {
     expect((await read($, surface)).text).toBe(
-      'Contexte 42k/200k (21%)  ·  5h : 77% restant ↻2h10  ·  7j : 92% restant ↻96h  ·  budget : 60% restant',
+      'Contexte 42k/200k (21%)  ·  5h : 77% restant ↻2h  ·  7j : 92% restant ↻96h  ·  budget : 60% restant',
     )
   }
 })
