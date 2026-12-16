@@ -2,9 +2,9 @@
 
 Une ligne discrète au-dessus du champ de saisie de Claude Code, mise à jour en temps réel :
 
-    Contexte 42k/200k  ·  5h : ↻2h  ·  7j : ↻96h
+    42k/200k  ·  5h : ↻2h  ·  7j : ↻96h
 
-- **Contexte** : tokens de la conversation en cours / taille de la fenêtre du modèle.
+- **42k/200k** : tokens de la conversation en cours / taille de la fenêtre du modèle.
 - **5h / 7j** : temps avant la remise à zéro de tes limites d'abonnement (communes à Claude Code et claude.ai).
 - Hors abonnement (clé API), affiche à la place le coût estimé de la session en $.
 
